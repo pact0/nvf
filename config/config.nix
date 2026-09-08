@@ -309,7 +309,7 @@
           "biomejs"
           "eslint_d"
         ];
-        format.type = ["biome" "prettier"];
+        format.type = ["biome"];
       };
 
       tsx = {
@@ -317,7 +317,7 @@
         treesitter.enable = true;
         extraDiagnostics.enable = true;
         extraDiagnostics.types = ["biomejs"];
-        format.type = ["biome" "prettier"];
+        format.type = ["biome"];
       };
 
       sql.enable = true;
