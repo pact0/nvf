@@ -395,12 +395,11 @@
       direnv.enable = true;
       outline.aerial-nvim.enable = true;
 
-      images.image-nvim.enable = true;
       images.img-clip.enable = true;
 
       leetcode-nvim = {
         enable = true;
-        setupOpts.image_support = true;
+        setupOpts.image_support = false;
         setupOpts.lang = "cpp";
       };
 
@@ -421,7 +420,10 @@
 
       oil-nvim.enable = true;
 
-      snacks-nvim.enable = true;
+      snacks-nvim = {
+        enable = true;
+        setupOpts.image.enabled = true;
+      };
       smart-splits.enable = true;
 
       undotree.enable = true;
@@ -525,6 +527,7 @@
 
     extraPackages = with pkgs; [
       cargo-nextest
+      mermaid-cli
     ];
 
     extraPlugins = {
