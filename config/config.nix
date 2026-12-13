@@ -416,8 +416,6 @@
 
       motion.flash-nvim.enable = true;
 
-      multicursors.enable = true;
-
       oil-nvim.enable = true;
 
       snacks-nvim = {
