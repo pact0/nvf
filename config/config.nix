@@ -19,6 +19,16 @@
 
     globals.vim_markdown_folding_disable = 1;
 
+    # smart-splits needs to know the multiplexer *before* it lazy-loads: it
+    # sets tmux's `@pane-is-vim` pane option during startup, and without that
+    # option tmux cannot tell a Neovim pane from a shell pane. Setting it via
+    # `setupOpts` is too late because setup runs after startup.
+    luaConfigPre = ''
+      if vim.env.TMUX then
+        vim.g.smart_splits_multiplexer_integration = "tmux"
+      end
+    '';
+
     viAlias = true;
     vimAlias = true;
 
@@ -200,7 +210,27 @@
     mini = {
       ai.enable = true;
       align.enable = true;
-      move.enable = true;
+      move = {
+        enable = true;
+        # Configure through setupOpts, not a second `require('mini.move').setup()`
+        # later. mini.move never unregisters mappings between setup calls, so a
+        # second setup would leave its default <M-h/j/k/l> line-moving maps
+        # active and they would shadow smart-splits' pane navigation.
+        setupOpts = {
+          mappings = {
+            left = "<C-h>";
+            right = "<C-l>";
+            down = "<C-j>";
+            up = "<C-k>";
+
+            line_left = "<C-h>";
+            line_right = "<C-l>";
+            line_down = "<C-j>";
+            line_up = "<C-k>";
+          };
+          options.reindent_linewise = true;
+        };
+      };
       basics.enable = true;
       bracketed.enable = true;
       cursorword.enable = true;
@@ -223,7 +253,15 @@
       extra.enable = true;
     };
 
-    navigation.harpoon.enable = true;
+    navigation.harpoon = {
+      enable = true;
+      mappings = {
+        file1 = "<M-a>";
+        file2 = "<M-s>";
+        file3 = "<M-d>";
+        file4 = "<M-f>";
+      };
+    };
 
     notes.obsidian = {
       enable = true;
@@ -422,7 +460,22 @@
         enable = true;
         setupOpts.image.enabled = true;
       };
-      smart-splits.enable = true;
+      smart-splits = {
+        enable = true;
+        keymaps = {
+          # Match the tmux pane-navigation bindings.
+          move_cursor_left = "<M-h>";
+          move_cursor_down = "<M-j>";
+          move_cursor_up = "<M-k>";
+          move_cursor_right = "<M-l>";
+
+          # Resize cannot share <M-h/j/k/l> with focus, so use Alt+arrows.
+          resize_left = "<M-Left>";
+          resize_down = "<M-Down>";
+          resize_up = "<M-Up>";
+          resize_right = "<M-Right>";
+        };
+      };
 
       undotree.enable = true;
 
@@ -474,25 +527,14 @@
           ['|'] = gen_spec.pair('|', '|', { type = 'non-balanced' }),
         }
       })
-      require('mini.move').setup({
-        mappings = {
-          left = '<C-h>',
-          right = '<C-l>',
-          down = '<C-j>',
-          up = '<C-k>',
-
-          line_left = '<C-h>',
-          line_right = '<C-l>',
-          line_down = '<C-j>',
-          line_up = '<C-k>',
-        },
-
-        -- Options which control moving behavior
-        options = {
-          -- Automatically reindent selection during linewise vertical move
-          reindent_linewise = true,
-        },
-      })
+      -- Clear native multicursors (and the search highlight) on <Esc>, so
+      -- <C-l> can stay bound to its existing window/move mappings.
+      local mc_ns = vim.api.nvim_create_namespace('nvim.multicursor')
+      vim.keymap.set('n', '<Esc>', function()
+        vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+        vim.bo.follow = false
+        vim.cmd('nohlsearch')
+      end, { silent = true, desc = 'Clear multicursors and search highlight' })
 
       local externals_patterns = { 'externals', 'externals_m' }
       local function toggle_externals_filter()
