@@ -1,8 +1,28 @@
 {
   pkgs,
   lib,
+  config,
   ...
-}: {
+}: let
+  base16Keys = [
+    "base00"
+    "base01"
+    "base02"
+    "base03"
+    "base04"
+    "base05"
+    "base06"
+    "base07"
+    "base08"
+    "base09"
+    "base0A"
+    "base0B"
+    "base0C"
+    "base0D"
+    "base0E"
+    "base0F"
+  ];
+in {
   config.vim = {
     clipboard = {
       enable = true;
@@ -38,12 +58,19 @@
     syntaxHighlighting = true;
     undoFile.enable = true;
 
-    theme = {
-      enable = true;
-      name = "gruvbox";
-      style = "dark";
-      # transparent = true;
-    };
+    theme =
+      if config.colors == null
+      then {
+        enable = true;
+        name = "gruvbox";
+        style = "dark";
+        # transparent = true;
+      }
+      else {
+        enable = true;
+        name = "base16";
+        base16-colors = lib.genAttrs base16Keys (key: config.colors.${key});
+      };
 
     statusline = {
       lualine = {
