@@ -49,6 +49,13 @@ in {
       end
     '';
 
+    luaConfigRC.nativeUi2 = ''
+      -- Native Neovim 0.12+ cmdline/message UI (replaces noice).
+      pcall(function()
+        require('vim._core.ui2').enable({ enable = true })
+      end)
+    '';
+
     viAlias = true;
     vimAlias = true;
 
@@ -314,8 +321,6 @@ in {
 
     notes.todo-comments.enable = true;
 
-    notify.nvim-notify.enable = true;
-
     projects.project-nvim.enable = true;
 
     session = {
@@ -442,13 +447,17 @@ in {
     };
 
     ui = {
-      # ui2.enable = true;
-      borders.enable = true;
+      # ui2 is enabled via luaConfigRC.nativeUi2: NVF's vim.ui.ui2 module still
+      # passes `msg.msg.timeout` / `msg.cmd.height`, which 0.13 rejects.
+      borders = {
+        enable = true;
+        globalStyle = "rounded";
+      };
       colorful-menu-nvim.enable = true;
       colorizer.enable = true;
 
       fastaction.enable = true;
-      noice.enable = true;
+      # noice.enable = true;
       nvim-ufo.enable = true;
       smartcolumn.enable = true;
       nvim-highlight-colors.enable = true;
@@ -485,7 +494,10 @@ in {
 
       snacks-nvim = {
         enable = true;
-        setupOpts.image.enabled = true;
+        setupOpts = {
+          image.enabled = true;
+          notifier.enabled = true;
+        };
       };
       smart-splits = {
         enable = true;
