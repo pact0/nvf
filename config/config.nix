@@ -125,7 +125,6 @@ in {
         "pl"
       ];
       # programmingWordlist.enable = true;
-      # vim-dirtytalk.enable = true;
     };
 
     autopairs.nvim-autopairs.enable = true;
