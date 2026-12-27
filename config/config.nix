@@ -236,6 +236,11 @@ in {
         sqls.enable = true;
       };
 
+      servers.typescript-language-server.settings = {
+        typescript.updateImportsOnFileMove.enabled = "always";
+        javascript.updateImportsOnFileMove.enabled = "always";
+      };
+
       otter-nvim.enable = true;
     };
 
