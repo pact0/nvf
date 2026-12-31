@@ -33,8 +33,8 @@ in {
       };
     };
     options = {
-      foldenable = false;
-      foldmethod = "manual";
+      foldlevel = 99;
+      foldlevelstart = 99;
     };
 
     globals.vim_markdown_folding_disable = 1;
@@ -466,7 +466,6 @@ in {
 
       fastaction.enable = true;
       # noice.enable = true;
-      nvim-ufo.enable = true;
       smartcolumn.enable = true;
       nvim-highlight-colors.enable = true;
       nvim-highlight-colors.setupOpts.render = "virtual";
